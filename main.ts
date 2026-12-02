@@ -42,6 +42,19 @@ for (const address of posts) {
   }
 }
 
+// Each post must tie to a different pool post, so a repeated address is a mistake.
+if (new Set(posts).size !== posts.length) {
+  console.error("POSTS.json names the same post address more than once");
+  process.exit(1);
+}
+
 mkdirSync(outDir, { recursive: true });
-copyFileSync(src, join(outDir, "POSTS.json"));
-console.log(`Wrote ${posts.length} post address(es) to ${join(outDir, "POSTS.json")}`);
+const dest = join(outDir, "POSTS.json");
+copyFileSync(src, dest);
+
+// Read the copy back: the house reads this file, so confirm it is byte-identical.
+if (readFileSync(dest, "utf8") !== readFileSync(src, "utf8")) {
+  console.error("The copied POSTS.json does not match the source");
+  process.exit(1);
+}
+console.log(`Wrote ${posts.length} post address(es) to ${dest}`);
